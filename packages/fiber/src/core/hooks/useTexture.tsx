@@ -24,7 +24,7 @@ export type UseTextureOptions<Url extends string[] | string | Record<string, str
   /** Callback when texture(s) finish loading */
   onLoad?: (texture: MappedTextureType<Url>) => void
   /**
-   * Register the texture(s) in R3F's global texture registry for access via useTextures().
+   * Register the texture(s) in the current root's registry for access via `useTextures()`.
    * When true (the default):
    * - Textures persist until explicitly disposed
    * - On mount, returns existing registered textures if available (preserving modifications like colorSpace)
@@ -108,12 +108,12 @@ function buildFromCache<Url extends string[] | string | Record<string, string>>(
  *   normal: '/normal.png'
  * })
  *
- * // Textures are registered in the global registry by default — the same texture
- * // object is shared across components and modifications (colorSpace, wrapS, etc.) are preserved
+ * // Textures are registered in the current Canvas by default, so other components
+ * // there can reuse the texture with its existing colorSpace, wrapS, etc.
  * const diffuse = useTexture('/diffuse.png')
  * diffuse.colorSpace = THREE.SRGBColorSpace
  *
- * // Another component gets the SAME texture with colorSpace already set
+ * // Another component in the same Canvas can reuse the registered texture
  * const sameDiffuse = useTexture('/diffuse.png')
  *
  * // Opt out of registry enrollment for a one-off texture

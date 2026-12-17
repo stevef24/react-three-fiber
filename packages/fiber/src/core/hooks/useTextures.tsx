@@ -56,7 +56,7 @@ export interface UseTexturesReturn {
 //* Hook ==============================
 
 /**
- * Reactive Texture registry — load once with `useTexture`, reach the textures from anywhere.
+ * Reactive texture registry for the current Canvas root.
  *
  * This is a registry of plain `Texture` objects (not TSL nodes), so the same texture can feed
  * a material map, a heightmap sampler, or anything else. It does **not** load — pair it with
@@ -67,7 +67,7 @@ export interface UseTexturesReturn {
  *
  * @example
  * ```tsx
- * // Load + register once (anywhere in the tree) — registered by default
+ * // Load and register in a component under this Canvas
  * useTexture({ map: '/diffuse.jpg', normalMap: '/normal.jpg' })
  *
  * // Reach them from another component — record form lands straight into a material

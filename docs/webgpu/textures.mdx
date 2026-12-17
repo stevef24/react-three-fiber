@@ -4,7 +4,7 @@ description: Load textures with useTexture and manage them with the reactive use
 nav: 17
 ---
 
-`useTexture` loads textures through three.js's `TextureLoader` with Suspense support. `useTextures` is a reactive registry that lets you reach those textures from anywhere in the tree and manage their GPU lifetime.
+`useTexture` loads textures through three.js's `TextureLoader` with Suspense support. `useTextures` lets you access registered textures in the current Canvas and manage their GPU lifetime.
 
 `useTexture` does the **loading**; `useTextures` does the **access and lifecycle**. They're separate jobs on purpose.
 
@@ -46,13 +46,13 @@ const floor = useTexture('/floor.jpg', (t) => {
 
 ### Registry enrollment
 
-`cache` defaults to `true`, so loading enrolls into the registry automatically. The same URL then returns the **same** `Texture` object everywhere, and that object outlives its last consumer.
+`cache` defaults to `true`, so loading enrolls textures in the current Canvas's registry. A new consumer in the same Canvas can reuse the registered `Texture` for a URL, and the registry keeps it after the last consumer unmounts.
 
 ```tsx
 const diffuse = useTexture('/diffuse.png')
 diffuse.colorSpace = THREE.SRGBColorSpace
 
-// Elsewhere: the same object, with colorSpace already set
+// In another component in the same Canvas: reuse the registered texture
 const same = useTexture('/diffuse.png')
 ```
 
@@ -66,7 +66,9 @@ Registry reads in `useTexture` happen **once at mount**. A mounted `useTexture` 
 
 ## useTextures
 
-`useTextures` returns a handle onto the registry, a `Map` of plain `Texture` objects keyed by URL (or by any key you choose for textures you register yourself).
+`useTextures` returns a handle onto the current root's registry, a `Map` of plain `Texture` objects keyed by URL (or by any key you choose for textures you register yourself).
+
+Keys and reference counts are per Canvas, even when canvases share a renderer. Register custom keys in each Canvas that needs them. The registry is separate from the `useLoader` cache, so separate registries do not guarantee that cached URL loads return separate texture objects.
 
 Calling `useTextures()` with no selector subscribes to the whole registry, so the component re-renders whenever a key is added or disposed. Pass a selector to narrow that to a single key. Reading with `get()` inside `useFrame` is live either way and needs no subscription.
 
@@ -124,7 +126,7 @@ textures.add('rt-main', renderTarget.texture)
 
 Each mounted `useTexture` consumer (with `cache` on, the default) holds a reference on the keys it uses, and releases it on unmount.
 
-`dispose(key)` is refcount-aware. If the key is still referenced by a mounted consumer, it **warns to the console, skips the disposal, and returns `false`**:
+`dispose(key)` checks the current Canvas's reference count. If the key is still referenced by a mounted consumer in that Canvas, it **warns to the console, skips disposal, and returns `false`**. If you share a `Texture` object across canvases, coordinate disposal yourself:
 
 ```tsx
 const textures = useTextures()

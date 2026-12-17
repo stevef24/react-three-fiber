@@ -153,9 +153,9 @@ You can play with the sandbox and see how it looks:
 
 ## The texture registry with `useTextures`
 
-In v10, `useTexture` is built into `@react-three/fiber` and, by default, enrolls what it loads into a
-global texture registry. `useTextures()` lets you reach those textures from anywhere and manage their
-GPU lifetime, without threading refs through your component tree.
+In v10, `useTexture` is built into `@react-three/fiber` and, by default, enrolls what it loads in the
+current Canvas's texture registry. `useTextures()` lets other components in that Canvas access the
+registered textures and manage their GPU lifetime without passing refs through the tree.
 
 See [Textures](/webgpu/textures) for the registry API, the `cache` option, refcounted disposal, and
 when the registry is reactive.
